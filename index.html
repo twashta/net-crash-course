@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NET Crash Course · Paper 1 + IKS</title>
+<meta name="description" content="A 60-minute night-before crash course for UGC NET Paper 1 and Indian Knowledge System (Code 103), built from past papers.">
+<style>
+:root{
+  --bg:#f6f3ec;--card:#fffdf8;--ink:#1f2430;--muted:#5d6472;--line:#e3ddd0;
+  --brand:#2f3a8f;--brand-ink:#fff;--soft:#eceefa;--saffron:#d9822b;--saffron-soft:#fbeedd;
+  --green:#257a4a;--green-soft:#e3f3e8;--red:#b23a2f;--red-soft:#f9e4e1;
+  --shadow:0 1px 2px rgba(31,36,48,.06),0 6px 20px rgba(31,36,48,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#13151b;--card:#1c1f27;--ink:#ebe7de;--muted:#a3a8b4;--line:#2d313c;
+  --brand:#8f9bff;--brand-ink:#11131a;--soft:#252a3d;--saffron:#f0a95a;--saffron-soft:#33281b;
+  --green:#5fc48a;--green-soft:#183324;--red:#ef7b6e;--red-soft:#3a1e1b;--shadow:none;}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+a{color:var(--brand)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:54px}
+.logo{font-weight:800;letter-spacing:-.01em;text-decoration:none;color:var(--ink);font-size:17px;white-space:nowrap}
+.logo span{color:var(--saffron)}
+.topnav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.topnav a{font-size:14px;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:8px}
+.topnav a:hover,.topnav a.on{background:var(--soft);color:var(--ink)}
+h1{font-size:30px;line-height:1.15;margin:26px 0 8px;letter-spacing:-.02em}
+h2{font-size:21px;margin:30px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:8px 0}
+.lede{color:var(--muted);font-size:17px;max-width:640px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;font-weight:600;text-decoration:none;color:var(--ink);min-height:44px}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--brand)}
+.tag.iks{background:var(--saffron-soft);color:var(--saffron)}
+/* path */
+.path{display:grid;gap:10px;margin-top:14px}
+.step{display:grid;grid-template-columns:42px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.step .num{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft);color:var(--brand)}
+.step.done .num{background:var(--green);color:#fff}
+.step.next{border-color:var(--brand);box-shadow:0 0 0 2px var(--soft)}
+.step h3{margin:0;font-size:16px}
+.step p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.mins{font-size:13px;color:var(--muted);white-space:nowrap}
+.meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter>i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end}
+.clock{font-variant-numeric:tabular-nums;text-align:right}
+.clock b{display:block;font-size:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.extra a{display:block;text-decoration:none;color:var(--ink)}
+.extra a:hover{border-color:var(--brand)}
+.extra b{display:block}
+/* repeats */
+.rep{display:grid;grid-template-columns:1fr 150px 44px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rep:last-child{border-bottom:0}
+.rep .t{font-weight:600}
+.rep .e{font-size:13px;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .a{background:var(--brand)}
+.bar .b{background:var(--saffron)}
+.rep .n{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+.tabs{display:flex;gap:6px;margin:10px 0 14px}
+.tabs a{padding:8px 14px;border-radius:10px;text-decoration:none;color:var(--muted);border:1px solid var(--line);font-weight:600}
+.tabs a.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+/* lesson */
+.lesson .panel{margin-bottom:14px}
+.lesson h2{margin-top:6px}
+ul.tips,ol.tips{padding-left:20px;margin:8px 0}
+ul.tips li,ol.tips li{margin:7px 0}
+table.mini{border-collapse:collapse;margin:10px 0;font-size:15px;width:100%;max-width:520px}
+table.mini th,table.mini td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+table.mini th{background:var(--soft)}
+.hook{background:var(--saffron-soft);border-left:4px solid var(--saffron);padding:8px 12px;border-radius:6px}
+em{font-style:normal;background:linear-gradient(transparent 60%,var(--saffron-soft) 60%)}
+/* flashcards */
+.deckbar{display:flex;align-items:center;gap:12px;margin:18px 0 10px}
+.deckbar .meter{flex:1}
+.fc{position:relative;min-height:300px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px 24px 22px;cursor:pointer;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.fc:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.fc .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.fc .front{font-size:22px;font-weight:700;line-height:1.35;margin:16px 0 8px}
+.fc .hint{margin-top:auto;color:var(--muted);font-size:14px}
+.fc .back{border-top:1px dashed var(--line);margin-top:10px;padding-top:14px;font-size:18px;animation:fade .18s ease}
+.fc .back ul{margin:0;padding-left:18px}
+.fc .back li{margin:4px 0}
+.fc .back .hook{margin-top:14px;font-size:15px}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.grade .btn{min-height:54px;font-size:17px}
+.btn.again{border-color:var(--red);color:var(--red)}
+.btn.got{background:var(--green);border-color:var(--green);color:#fff}
+.kbd{font-size:12px;opacity:.7;font-weight:500}
+/* quiz */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px 22px 18px;margin-top:14px}
+.qtext{font-size:18px;font-weight:600;white-space:pre-line;margin:10px 0 14px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--brand)}
+.opt b{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:13px}
+.opt.right{background:var(--green-soft);border-color:var(--green)}
+.opt.right b{background:var(--green);color:#fff}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt.wrong b{background:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+.expl{background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.score{font-size:44px;font-weight:800;letter-spacing:-.02em}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+footer{color:var(--muted);font-size:13px;padding:40px 0 60px}
+.center{text-align:center}
+.spacer{height:14px}
+@media (max-width:640px){
+  h1{font-size:25px}
+  .hero{grid-template-columns:1fr}.clock{text-align:left}
+  .grid2{grid-template-columns:1fr}
+  .rep{grid-template-columns:1fr 70px 34px;gap:8px}
+  .step{grid-template-columns:36px 1fr;gap:12px}.step .num{width:36px;height:36px}
+  .step .go{grid-column:1/-1;flex-wrap:nowrap}.step .go .btn{flex:1}
+  .topnav{flex-wrap:nowrap;gap:2px}.topnav .lg{display:none}
+  .clock b{display:inline;font-size:20px;margin-right:6px}
+  .fc{min-height:260px;padding:20px 18px}.fc .front{font-size:20px}.fc .back{font-size:17px}
+  .topnav a{padding:6px 7px;font-size:13px}
+  .grade{position:sticky;bottom:10px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#home">NET <span>Crash</span> Course</a>
+  <nav class="topnav" id="nav">
+    <a href="#home" data-k="home">Plan</a>
+    <a href="#repeats/p1" data-k="repeats"><span class="lg">What </span>repeats</a>
+    <a href="#review" data-k="review"><span class="lg">My </span>misses</a>
+  </nav>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="wrap"><footer>Built from your past papers: 9 full Paper 1 papers (Dec 2021 – Jun 2026), 3 memory-based Paper 1 sets from 2025, and the two IKS papers of Feb and Jun 2023. Progress is saved in this browser only.</footer></div>
+
+<script src="data/p1.js"></script>
+<script src="data/iks.js"></script>
+<script src="data/pyq.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P1U={1:"Teaching Aptitude",2:"Research Aptitude",3:"Comprehension",4:"Communication",5:"Mathematical Reasoning",6:"Logical Reasoning",7:"Data Interpretation",8:"ICT",9:"People, Development & Environment",10:"Higher Education"};
+const IKSU={};for(const k in IKS_CARDS)IKSU[k]=IKS_CARDS[k][0];
+
+/* ---------- storage ---------- */
+const KEY="netcc-v1";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
+S.done=S.done||{};S.miss=S.miss||{};S.seen=S.seen||{};S.qwrong=S.qwrong||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+/* ---------- card catalogue ---------- */
+// Express picks: the 8 highest-yield cards per unit (indices into each unit's list).
+const EXPRESS={
+ p1:{1:[0,1,2,5,6,7,11,13],2:[0,2,3,4,6,9,10,13],4:[0,1,2,3,4,5,6,7],8:[0,1,2,3,6,7,8,9],9:[0,2,4,6,7,9,10,13],10:[0,1,2,3,4,7,9,10]},
+ iks:{1:[1,2,3,5,6,8,10,11],2:[0,1,2,5,7,10,12,13],3:[0,1,2,4,5,6,7,12],4:[0,1,2,4,5,6,10,11],5:[0,1,2,3,4,7,8,10],6:[0,2,3,4,5,6,8,12],7:[0,1,2,3,4,6,7,10],8:[0,1,2,3,4,5,6,8],9:[0,1,2,3,4,5,6,8],10:[0,1,2,4,5,6,8,9]}
+};
+const CARDS={};
+function addCards(pp,src){for(const u in src){const [title,list]=src[u];list.forEach((c,i)=>{const id=pp+"-"+u+"-"+i;CARDS[id]={id,pp,u:+u,unit:title,f:c[0],b:c[1],h:c[2]||""};});}}
+addCards("p1",P1_CARDS);addCards("iks",IKS_CARDS);
+function deckIds(pp,mode,unit){
+  const src=pp==="p1"?P1_CARDS:IKS_CARDS,out=[];
+  for(const u in src){if(unit&&+u!==unit)continue;const n=src[u][1].length;
+    const idx=mode==="express"?EXPRESS[pp][u]:[...Array(n).keys()];idx.forEach(i=>out.push(pp+"-"+u+"-"+i));}
+  return out;
+}
+
+/* ---------- the 60-minute path ---------- */
+const GAMEPLAN=`
+<ul class="tips">
+<li><b>One sitting, 3 hours, 150 questions</b>: Paper 1 (50) + IKS Paper 2 (100). Every question is worth 2 marks and there is <b>no negative marking</b> – never leave a question blank.</li>
+<li><b>JRF is decided on your total of both papers.</b> Paper 1 is where marks come cheapest – aim for 35+ correct out of 50.</li>
+<li><b>Pass 1 (about 2 hours):</b> go through all 150 in order. Answer what you know at once; anything that takes more than a minute, guess, then <em>Mark for review</em> and move on.</li>
+<li><b>Pass 2 (about 45 minutes):</b> come back to the marked ones, the data table and the maths.</li>
+<li><b>Last 10 minutes:</b> check that every question has an answer. “Answered &amp; marked for review” still counts.</li>
+<li><b>Free marks:</b> Paper 1 always starts with a data set (5 Qs) and ends with a passage (5 Qs). Both 2023 IKS papers ended with <b>two passages (10 Qs)</b> – answer those only from the text.</li>
+<li><b>Tonight:</b> after this hour, run “My misses” once and then sleep – sleep is when short-term memory gets stored. Tomorrow morning, run “My misses” once more (5 minutes).</li>
+</ul>`;
+const STEPS=[
+ {k:"s1",t:"Game plan & the six question formats",d:"How to spend 3 hours, and a fast way into every question type",m:4,go:"#lesson/s1"},
+ {k:"s2",t:"Paper 1 logic – asked in every paper",d:"Square of opposition, syllogism rules, Indian logic (pramāṇas, hetvābhāsas)",m:10,go:"#lesson/s2"},
+ {k:"s3",t:"Paper 1 maths, data & passage tricks",d:"Shortcuts for %, speed, work, series; how to attack DI and RC",m:4,go:"#lesson/s3"},
+ {k:"s4",t:"Paper 1 flashcards – the facts that repeat",d:"48 cards across Teaching, Research, Communication, ICT, Environment, Higher Ed",m:12,go:"#deck/p1/express"},
+ {k:"s5",t:"IKS flashcards – the facts that repeat",d:"80 cards, 8 from each of the 10 units",m:20,go:"#deck/iks/express"},
+ {k:"s6",t:"Final test – 20 real past-paper questions",d:"8 Paper 1 + 12 IKS, with instant answers",m:10,go:"#quiz/final"}
+];
+const LESSONS={
+ s1:{t:"Game plan & the six question formats",parts:[{title:"Exam-day game plan",html:GAMEPLAN},P1_TRICKS.find(x=>x.id==="format")],next:"s2"},
+ s2:{t:"Paper 1 logic – asked in every paper",parts:["square","syllo","nyaya"].map(k=>P1_TRICKS.find(x=>x.id===k)),next:"s3",drill:{pp:1,u:6}},
+ s3:{t:"Paper 1 maths, data & passage tricks",parts:["math","di"].map(k=>P1_TRICKS.find(x=>x.id===k)),next:"s4"}
+};
+
+/* ---------- router ---------- */
+let cleanup=null;
+function route(){
+  if(cleanup){cleanup();cleanup=null;}
+  const h=(location.hash||"#home").slice(1).split("/");
+  if(h[0]!=="quiz")QZ=null;
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.k===h[0]));
+  const v=h[0];
+  if(v==="lesson")viewLesson(h[1]);
+  else if(v==="deck")viewDeck(h[1],h[2],+h[3]||0);
+  else if(v==="quiz")viewQuiz(h[1],h[2],+h[3]||0);
+  else if(v==="repeats")viewRepeats(h[1]||"p1");
+  else if(v==="review")viewReview();
+  else if(v==="more")viewMore();
+  else viewHome();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- home ---------- */
+function viewHome(){
+  const done=STEPS.filter(s=>S.done[s.k]).length;
+  const next=STEPS.find(s=>!S.done[s.k]);
+  const minsLeft=STEPS.filter(s=>!S.done[s.k]).reduce((a,s)=>a+s.m,0);
+  const missN=Object.keys(S.miss).length;
+  $("#app").innerHTML=`
+  <div class="hero">
+    <div><h1>Your 60-minute crash course</h1>
+    <p class="lede">For UGC NET Paper 1 and IKS (Code 103). Everything here was picked by counting what your past papers asked again and again. Follow the six steps in order.</p></div>
+    <div class="clock"><b>${minsLeft} min</b><span class="muted small">left on the path</span></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="meter" aria-label="Progress"><i style="width:${done/STEPS.length*100}%"></i></div>
+  <div class="path">${STEPS.map((s,i)=>`
+    <div class="step${S.done[s.k]?" done":""}${next&&next.k===s.k?" next":""}">
+      <div class="num">${S.done[s.k]?"✓":i+1}</div>
+      <div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div>
+      <div class="go row"><span class="mins">${s.m} min</span><a class="btn${next&&next.k===s.k?" pri":""}" href="${s.go}">${S.done[s.k]?"Redo":next&&next.k===s.k?"Start":"Open"}</a></div>
+    </div>`).join("")}
+  </div>
+  ${done===STEPS.length?`<div class="panel" style="margin-top:14px"><b>Path complete.</b> Run <a href="#review">My misses</a> once more, then sleep. Good luck tomorrow!</div>`:""}
+  <h2>Why flashcards and a short test?</h2>
+  <p class="muted">Trying to recall an answer before you see it fixes it in memory far better than rereading notes. Cards you mark “Again” come back a few cards later and are saved to <a href="#review">My misses</a> (${missN} now) for a last look before sleep and in the morning.</p>
+  <h2>If you have more time</h2>
+  <div class="grid2 extra">
+    <a class="panel" href="#repeats/p1"><b>What repeats in Paper 1</b><span class="muted small">Topics ranked by how many of the 9 full papers asked them</span></a>
+    <a class="panel" href="#repeats/iks"><b>What repeats in IKS</b><span class="muted small">Topics asked in both 2023 papers</span></a>
+    <a class="panel" href="#deck/p1/all"><b>All ${deckIds("p1","all").length} Paper 1 cards</b><span class="muted small">The full decks, unit by unit</span></a>
+    <a class="panel" href="#deck/iks/all"><b>All ${deckIds("iks","all").length} IKS cards</b><span class="muted small">The full decks, unit by unit</span></a>
+    <a class="panel" href="#more"><b>Past-paper drills by unit</b><span class="muted small">${PYQ.length} real questions with answers</span></a>
+    <a class="panel" href="#review"><b>My misses</b><span class="muted small">Cards you marked “Again” and questions you got wrong</span></a>
+  </div>
+  <p class="small muted" style="margin-top:18px"><button class="btn ghost small" id="reset">Reset my progress</button></p>`;
+  $("#reset").onclick=()=>{if(confirm("Clear your progress and misses on this device?")){S={done:{},miss:{},seen:{},qwrong:{}};save();route();}};
+}
+
+/* ---------- lesson ---------- */
+function viewLesson(k){
+  const L=LESSONS[k];if(!L){location.hash="#home";return;}
+  const step=STEPS.find(s=>s.k===k);
+  const nextStep=STEPS[STEPS.indexOf(step)+1];
+  $("#app").innerHTML=`<div class="lesson">
+    <p class="small muted" style="margin-top:20px"><a href="#home">← Plan</a> · Step ${STEPS.indexOf(step)+1} of ${STEPS.length} · about ${step.m} min</p>
+    <h1>${esc(L.t)}</h1><div class="spacer"></div>
+    ${L.parts.map(p=>`<section class="panel"><h2>${esc(p.title)}</h2>${p.html}</section>`).join("")}
+    <div class="row" style="margin-top:6px">
+      <button class="btn pri" id="done">Done – next: ${esc(nextStep.t)}</button>
+      ${L.drill?`<a class="btn" href="#quiz/unit/${L.drill.pp}-${L.drill.u}">Try the real logic questions</a>`:""}
+    </div></div>`;
+  $("#done").onclick=()=>{S.done[k]=true;save();location.hash=nextStep.go;};
+}
+
+/* ---------- flashcards ---------- */
+function viewDeck(pp,mode,unit){
+  if(!["p1","iks"].includes(pp)){location.hash="#home";return;}
+  let ids;
+  if(mode==="review")ids=Object.keys(S.miss).filter(id=>CARDS[id]);
+  else ids=deckIds(pp,mode,unit);
+  const isPath=mode==="express";
+  const title=mode==="review"?"My missed cards":(pp==="p1"?"Paper 1":"IKS")+(mode==="express"?" flashcards – the facts that repeat":unit?` · ${pp==="p1"?P1U[unit]:IKSU[unit]}`:" – all cards");
+  let queue=ids.slice(),pos=0,shown=false,againN=0,gotN=0;const firstMiss=new Set();
+  const total=ids.length;
+  if(!total){$("#app").innerHTML=`<h1>Nothing here yet</h1><p class="muted">Cards you mark “Again” will collect here.</p><a class="btn" href="#home">Back to the plan</a>`;return;}
+  const unitPicker=mode==="all"?`<div class="row small" style="margin-top:8px">${Object.keys(pp==="p1"?P1_CARDS:IKS_CARDS).map(u=>`<a class="btn small" href="#deck/${pp}/all/${u}" style="min-height:34px;padding:5px 10px">${esc((pp==="p1"?P1U:IKSU)[u])}</a>`).join("")}${unit?`<a class="btn small" href="#deck/${pp}/all" style="min-height:34px;padding:5px 10px">All units</a>`:""}</div>`:"";
+  function render(){
+    if(pos>=queue.length)return finish();
+    const c=CARDS[queue[pos]];
+    const doneN=gotN;
+    $("#app").innerHTML=`
+      <p class="small muted" style="margin-top:20px"><a href="#home">← Plan</a>${isPath?` · Step ${pp==="p1"?4:5} of 6`:""}</p>
+      <h1 style="font-size:24px">${esc(title)}</h1>${unitPicker}
+      <div class="deckbar"><div class="meter"><i style="width:${doneN/total*100}%"></i></div><span class="small muted">${doneN}/${total} done${queue.length-pos>total-doneN?` · ${queue.length-pos-(total-doneN)} repeat${queue.length-pos-(total-doneN)>1?"s":""} queued`:""}</span></div>
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard. Press Space to reveal the answer.">
+        <div class="meta"><span class="tag${c.pp==="iks"?" iks":""}">${c.pp==="iks"?"IKS":"Paper 1"} · ${esc(c.unit)}</span></div>
+        <div class="front">${esc(c.f)}</div>
+        ${shown?`<div class="back">${fmtBack(c.b)}${c.h?`<div class="hook">${esc(c.h)}</div>`:""}</div>`:`<div class="hint">Say the answer in your head, then tap the card or press Space.</div>`}
+      </div>
+      ${shown?`<div class="grade"><button class="btn again" id="again">Again <span class="kbd">1</span></button><button class="btn got" id="got">Got it <span class="kbd">2</span></button></div>`:`<div class="grade"><button class="btn pri" id="show" style="grid-column:1/-1">Show answer <span class="kbd">Space</span></button></div>`}`;
+    const fc=$("#fc");fc.onclick=()=>{if(!shown){shown=true;render();}};
+    if(!shown)$("#show").onclick=()=>{shown=true;render();};
+    else{$("#again").onclick=()=>grade(false);$("#got").onclick=()=>grade(true);}
+  }
+  function grade(ok){
+    const id=queue[pos];S.seen[id]=1;
+    if(ok){gotN++;if(mode==="review"&&!firstMiss.has(id))delete S.miss[id];}
+    else{againN++;firstMiss.add(id);S.miss[id]=1;queue.splice(Math.min(queue.length,pos+4),0,id);}
+    save();pos++;shown=false;render();
+  }
+  function finish(){
+    if(isPath)S.done[pp==="p1"?"s4":"s5"]=true;save();
+    const missed=[...firstMiss];
+    const nextStep=isPath?STEPS[pp==="p1"?4:5]:null;
+    $("#app").innerHTML=`
+      <h1>Deck done</h1>
+      <p class="lede">${total-missed.length} of ${total} right first time. ${missed.length?`${missed.length} card${missed.length>1?"s are":" is"} saved to <a href="#review">My misses</a>.`:"Nothing to repeat – well done."}</p>
+      ${missed.length?`<div class="panel"><h3 style="margin-top:0">Look at these once more</h3><ul class="list">${missed.map(id=>{const c=CARDS[id];return `<li><b>${esc(c.f)}</b><br><span class="muted">${esc(c.b)}</span></li>`;}).join("")}</ul></div>`:""}
+      <div class="row" style="margin-top:14px">${nextStep?`<a class="btn pri" href="${nextStep.go}">Next: ${esc(nextStep.t)}</a>`:""}<a class="btn" href="#home">Back to the plan</a></div>`;
+  }
+  const onKey=e=>{
+    if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(pos>=queue.length)return;
+    if(!shown&&(e.key===" "||e.key==="Enter")){e.preventDefault();shown=true;render();}
+    else if(shown&&(e.key==="1"||e.key==="ArrowLeft")){e.preventDefault();grade(false);}
+    else if(shown&&(e.key==="2"||e.key==="ArrowRight"||e.key===" "||e.key==="Enter")){e.preventDefault();grade(true);}
+  };
+  document.addEventListener("keydown",onKey);cleanup=()=>document.removeEventListener("keydown",onKey);
+  render();
+}
+function fmtBack(b){
+  const parts=b.split(" · ");
+  if(parts.length>=3)return `<ul>${parts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`;
+  return `<div>${esc(b)}</div>`;
+}
+
+/* ---------- quiz ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pickFinal(){
+  const by=(pp,u)=>shuffle(PYQ.filter(q=>q.pp===pp&&q.u===u));
+  const out=[];
+  [1,2,4,6,6,8,9,10].forEach((u,i)=>{const c=by(1,u).filter(q=>!out.includes(q));if(c.length)out.push(c[0]);});
+  [1,2,3,3,4,5,6,7,7,8,9,10].forEach(u=>{const c=by(2,u).filter(q=>!out.includes(q));if(c.length)out.push(c[0]);});
+  return out;
+}
+let QZ=null;
+function viewQuiz(kind,arg){
+  if(!QZ||QZ.key!==kind+"/"+(arg||"")){
+    let qs;
+    if(kind==="final")qs=pickFinal();
+    else if(kind==="unit"){const [pp,u]=String(arg).split("-").map(Number);qs=shuffle(PYQ.filter(q=>q.pp===pp&&q.u===u));}
+    else if(kind==="wrong")qs=PYQ.filter(q=>S.qwrong[q.id]);
+    else{location.hash="#home";return;}
+    QZ={key:kind+"/"+(arg||""),qs,i:0,ans:{},kind,arg};
+  }
+  const Z=QZ;
+  if(!Z.qs.length){$("#app").innerHTML=`<h1>No questions here</h1><a class="btn" href="#home">Back to the plan</a>`;return;}
+  const title=Z.kind==="final"?"Final test – real past-paper questions":Z.kind==="wrong"?"Questions you got wrong":(()=>{const [pp,u]=String(Z.arg).split("-").map(Number);return (pp===1?"Paper 1 · "+P1U[u]:"IKS · "+IKSU[u])+" – past questions";})();
+  function render(){
+    if(Z.i>=Z.qs.length)return finish();
+    const q=Z.qs[Z.i],a=Z.ans[q.id];
+    $("#app").innerHTML=`
+      <p class="small muted" style="margin-top:20px"><a href="#home">← Plan</a>${Z.kind==="final"?" · Step 6 of 6":""}</p>
+      <h1 style="font-size:24px">${esc(title)}</h1>
+      <div class="deckbar"><div class="meter"><i style="width:${Z.i/Z.qs.length*100}%"></i></div><span class="small muted">${Z.i+1}/${Z.qs.length}</span></div>
+      <div class="qcard">
+        <div class="row small"><span class="tag${q.pp===2?" iks":""}">${q.pp===1?"Paper 1 · "+esc(P1U[q.u]):"IKS · "+esc(IKSU[q.u])}</span><span class="muted">Asked: ${esc(q.src)}</span></div>
+        <div class="qtext">${esc(q.q)}</div>
+        ${q.o.map((o,j)=>`<button class="opt${a!=null?(j===q.a?" right":j===a?" wrong":""):""}" data-j="${j}"${a!=null?" disabled":""}><b>${j+1}</b><span>${esc(o)}</span></button>`).join("")}
+        ${a!=null?`<div class="expl"><b>${a===q.a?"Correct.":"Answer: ("+(q.a+1)+") "+esc(q.o[q.a])+"."}</b> ${esc(q.x||"")}</div>`:""}
+      </div>
+      <div class="row" style="margin-top:12px">${a!=null?`<button class="btn pri" id="nx">${Z.i+1<Z.qs.length?"Next question":"See score"} <span class="kbd">→</span></button>`:`<span class="small muted">Press 1–4 to answer.</span>`}</div>`;
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.j));
+    if(a!=null)$("#nx").onclick=next;
+  }
+  function choose(j){const q=Z.qs[Z.i];if(Z.ans[q.id]!=null)return;Z.ans[q.id]=j;if(j!==q.a)S.qwrong[q.id]=1;else if(Z.kind==="wrong")delete S.qwrong[q.id];save();render();}
+  function next(){Z.i++;render();}
+  function finish(){
+    const right=Z.qs.filter(q=>Z.ans[q.id]===q.a).length;
+    if(Z.kind==="final")S.done.s6=true;save();
+    const wrong=Z.qs.filter(q=>Z.ans[q.id]!==q.a);
+    $("#app").innerHTML=`<h1>Score</h1><div class="score">${right} / ${Z.qs.length}</div>
+      <p class="lede">${right/Z.qs.length>=.7?"Strong – that's JRF-range accuracy.":right/Z.qs.length>=.5?"Good base. Go through the misses below once.":"Don't worry – reading the answers below now is exactly what helps."}</p>
+      ${wrong.length?`<div class="panel"><h3 style="margin-top:0">Read these once</h3><ul class="list">${wrong.map(q=>`<li><span class="small muted">${esc(q.src)}</span><br>${esc(q.q.split("\n")[0])}<br><b>Answer: ${esc(q.o[q.a])}</b>${q.x?`<br><span class="small muted">${esc(q.x)}</span>`:""}</li>`).join("")}</ul></div>`:""}
+      <div class="row" style="margin-top:14px"><a class="btn pri" href="#review">My misses</a><a class="btn" href="#home">Back to the plan</a><button class="btn" id="again">New set</button></div>`;
+    $("#again").onclick=()=>{QZ=null;route();};
+  }
+  const onKey=e=>{
+    if(Z.i>=Z.qs.length)return;const q=Z.qs[Z.i];
+    if(Z.ans[q.id]==null&&/^[1-4]$/.test(e.key)){e.preventDefault();choose(+e.key-1);}
+    else if(Z.ans[q.id]!=null&&(e.key==="ArrowRight"||e.key==="Enter")){e.preventDefault();next();}
+  };
+  document.addEventListener("keydown",onKey);cleanup=()=>{document.removeEventListener("keydown",onKey);};
+  render();
+}
+
+/* ---------- what repeats ---------- */
+function viewRepeats(which){
+  const tabs=`<div class="tabs"><a href="#repeats/p1" class="${which==="p1"?"on":""}">Paper 1</a><a href="#repeats/iks" class="${which==="iks"?"on":""}">IKS (Code 103)</a></div>`;
+  let body;
+  if(which==="iks"){
+    const max=Math.max(...IKS_REPEATS.map(r=>r.f+r.j));
+    const rows=IKS_REPEATS.slice().sort((a,b)=>(b.f+b.j)-(a.f+a.j));
+    body=`<p class="muted">Counted by hand from the two IKS papers in your folder (21 Feb 2023 and 20 Jun 2023). Every topic below was asked in <b>both</b> papers. <span class="tag">Feb</span> <span class="tag iks">Jun</span></p>
+    <div class="panel">${rows.map(r=>`<a class="rep" href="#quiz/unit/2-${r.u}" style="text-decoration:none;color:inherit"><div><div class="t">${esc(r.t)}</div><div class="e">Unit ${r.u} · ${esc(IKSU[r.u])} · ${esc(r.ex)}</div></div><div class="bar" title="Feb ${r.f}, Jun ${r.j}"><i class="a" style="width:${r.f/max*100}%"></i><i class="b" style="width:${r.j/max*100}%"></i></div><div class="n">${r.f+r.j}</div></a>`).join("")}</div>
+    <div class="panel" style="margin-top:14px"><b>Paper pattern.</b> ${esc(IKS_FACTS.pattern)}</div>
+    <p class="small muted">Only two IKS papers were available, so a topic asked in both is the strongest “repeat” signal there is. Tap a topic to drill its unit's real questions.</p>`;
+  }else{
+    const rows=P1_REPEATS.slice().sort((a,b)=>b.n-a.n);
+    body=`<p class="muted">How many of the 9 full Paper 1 papers (Dec 2021 – Jun 2026) asked each topic. Tap a topic to drill that unit's real questions.</p>
+    <div class="panel">${rows.map(r=>`<a class="rep" href="${r.u===3||r.u===7?"#lesson/s3":"#quiz/unit/1-"+r.u}" style="text-decoration:none;color:inherit"><div><div class="t">${esc(r.t)}</div><div class="e">${esc(P1U[r.u])} · ${esc(r.ex)}</div></div><div class="bar"><i class="a" style="width:${r.n/9*100}%"></i></div><div class="n">${r.n}/9</div></a>`).join("")}</div>
+    <p class="small muted">Every paper has exactly 5 questions per unit, in the same blocks: data interpretation first, then Teaching, Research, Communication, Maths, Logic, ICT, Environment, Higher Education, and the passage last.</p>`;
+  }
+  $("#app").innerHTML=`<h1>What keeps repeating</h1>${tabs}${body}`;
+}
+
+/* ---------- misses & drills ---------- */
+function viewReview(){
+  const cards=Object.keys(S.miss).filter(id=>CARDS[id]);
+  const qs=PYQ.filter(q=>S.qwrong[q.id]);
+  $("#app").innerHTML=`<h1>My misses</h1>
+  <p class="lede">Run this once before you sleep and once in the morning. A card leaves this list when you get it right here.</p>
+  <div class="grid2">
+    <div class="panel"><b style="font-size:28px">${cards.length}</b><p class="muted">flashcards marked “Again”</p><a class="btn pri" href="#deck/p1/review"${cards.length?"":" aria-disabled=\"true\" style=\"pointer-events:none;opacity:.45\""}>Review cards</a></div>
+    <div class="panel"><b style="font-size:28px">${qs.length}</b><p class="muted">past-paper questions answered wrongly</p><a class="btn pri" href="#quiz/wrong"${qs.length?"":" aria-disabled=\"true\" style=\"pointer-events:none;opacity:.45\""}>Retry them</a></div>
+  </div>
+  ${cards.length?`<h2>Quick read</h2><div class="panel"><ul class="list">${cards.map(id=>{const c=CARDS[id];return `<li><span class="tag${c.pp==="iks"?" iks":""}">${c.pp==="iks"?"IKS":"Paper 1"}</span> <b>${esc(c.f)}</b><br>${esc(c.b)}</li>`;}).join("")}</ul></div>`:""}`;
+}
+function viewMore(){
+  const p1u=[1,2,4,5,6,8,9,10].filter(u=>PYQ.some(q=>q.pp===1&&q.u===u));
+  const iu=Object.keys(IKSU).map(Number);
+  const cnt=(pp,u)=>PYQ.filter(q=>q.pp===pp&&q.u===u).length;
+  $("#app").innerHTML=`<h1>Past-paper drills</h1><p class="lede">${PYQ.length} real questions, picked because they test the topics that repeat. Every answer key here is either official, from the source, or a confident solve.</p>
+  <h2>Paper 1</h2><div class="grid2 extra">${p1u.map(u=>`<a class="panel" href="#quiz/unit/1-${u}"><b>${esc(P1U[u])}</b><span class="muted small">${cnt(1,u)} questions</span></a>`).join("")}</div>
+  <h2>IKS (Code 103)</h2><div class="grid2 extra">${iu.map(u=>`<a class="panel" href="#quiz/unit/2-${u}"><b>${u}. ${esc(IKSU[u])}</b><span class="muted small">${cnt(2,u)} questions</span></a>`).join("")}</div>`;
+}
+
+route();
+</script>
+</body>
+</html>
