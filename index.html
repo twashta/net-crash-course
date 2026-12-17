@@ -121,6 +121,16 @@ em{font-style:normal;background:linear-gradient(transparent 60%,var(--saffron-so
 .list{margin:0;padding:0;list-style:none}
 .list li{padding:10px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border-bottom:0}
+.psg{background:var(--soft);border-radius:12px;padding:10px 14px;margin:12px 0 4px;font-size:15px}
+.psg summary{font-weight:700;cursor:pointer;min-height:30px}
+.psg .pbody{max-height:360px;overflow:auto;margin-top:6px;white-space:pre-line}
+.psg .cap{font-weight:600;margin:10px 0 4px}
+.scroll{overflow-x:auto}
+.dt{border-collapse:collapse;font-size:14px;margin:4px 0;background:var(--card);white-space:normal}
+.dt th,.dt td{border:1px solid var(--line);padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.dt th{background:var(--bg)}
+.dt td:first-child,.dt th:first-child{text-align:left}
+.timer{font-variant-numeric:tabular-nums;white-space:nowrap}
 footer{color:var(--muted);font-size:13px;padding:40px 0 60px}
 .center{text-align:center}
 .spacer{height:14px}
@@ -154,17 +164,19 @@ footer{color:var(--muted);font-size:13px;padding:40px 0 60px}
 <script src="data/p1.js"></script>
 <script src="data/iks.js"></script>
 <script src="data/pyq.js"></script>
+<script src="data/skill.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const P1U={1:"Teaching Aptitude",2:"Research Aptitude",3:"Comprehension",4:"Communication",5:"Mathematical Reasoning",6:"Logical Reasoning",7:"Data Interpretation",8:"ICT",9:"People, Development & Environment",10:"Higher Education"};
 const IKSU={};for(const k in IKS_CARDS)IKSU[k]=IKS_CARDS[k][0];
+PYQ.push(...SKILL); // Paper 1 data tables, passages and maths (see data/skill.js)
 
 /* ---------- storage ---------- */
 const KEY="netcc-v1";
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
-S.done=S.done||{};S.miss=S.miss||{};S.seen=S.seen||{};S.qwrong=S.qwrong||{};
+S.done=S.done||{};S.miss=S.miss||{};S.seen=S.seen||{};S.qwrong=S.qwrong||{};S.sets=S.sets||{};S.qseen=S.qseen||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 
 /* ---------- card catalogue ---------- */
@@ -200,12 +212,13 @@ const STEPS=[
  {k:"s3",t:"Paper 1 maths, data & passage tricks",d:"Shortcuts for %, speed, work, series; how to attack DI and RC",m:4,go:"#lesson/s3"},
  {k:"s4",t:"Paper 1 flashcards – the facts that repeat",d:"48 cards across Teaching, Research, Communication, ICT, Environment, Higher Ed",m:12,go:"#deck/p1/express"},
  {k:"s5",t:"IKS flashcards – the facts that repeat",d:"80 cards, 8 from each of the 10 units",m:20,go:"#deck/iks/express"},
- {k:"s6",t:"Final test – 20 real past-paper questions",d:"8 Paper 1 + 12 IKS, with instant answers",m:10,go:"#quiz/final"}
+ {k:"s6",t:"Final test – 20 real past-paper questions",d:"8 Paper 1 + 12 IKS, with instant answers",m:10,go:"#quiz/final"},
+ {k:"s7",bonus:1,t:"Paper 1 free marks – data, passage & maths drill",d:"1 real data table + 5 maths questions + 1 real passage (15 Qs), with a timer",m:20,go:"#quiz/skill"}
 ];
 const LESSONS={
  s1:{t:"Game plan & the six question formats",parts:[{title:"Exam-day game plan",html:GAMEPLAN},P1_TRICKS.find(x=>x.id==="format")],next:"s2"},
  s2:{t:"Paper 1 logic – asked in every paper",parts:["square","syllo","nyaya"].map(k=>P1_TRICKS.find(x=>x.id===k)),next:"s3",drill:{pp:1,u:6}},
- s3:{t:"Paper 1 maths, data & passage tricks",parts:["math","di"].map(k=>P1_TRICKS.find(x=>x.id===k)),next:"s4"}
+ s3:{t:"Paper 1 maths, data & passage tricks",parts:["math","di"].map(k=>P1_TRICKS.find(x=>x.id===k)),next:"s4",skill:1}
 };
 
 /* ---------- router ---------- */
@@ -236,7 +249,7 @@ function viewHome(){
   $("#app").innerHTML=`
   <div class="hero">
     <div><h1>Your 60-minute crash course</h1>
-    <p class="lede">For UGC NET Paper 1 and IKS (Code 103). Everything here was picked by counting what your past papers asked again and again. Follow the six steps in order.</p></div>
+    <p class="lede">For UGC NET Paper 1 and IKS (Code 103). Everything here was picked by counting what your past papers asked again and again. Follow the steps in order. Step 7 is a bonus drill on the 15 Paper 1 questions you <em>solve</em> rather than memorise.</p></div>
     <div class="clock"><b>${minsLeft} min</b><span class="muted small">left on the path</span></div>
   </div>
   <div class="spacer"></div>
@@ -244,7 +257,7 @@ function viewHome(){
   <div class="path">${STEPS.map((s,i)=>`
     <div class="step${S.done[s.k]?" done":""}${next&&next.k===s.k?" next":""}">
       <div class="num">${S.done[s.k]?"✓":i+1}</div>
-      <div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div>
+      <div><h3>${s.bonus?`<span class="tag iks">Bonus</span> `:""}${esc(s.t)}</h3><p>${esc(s.d)}</p></div>
       <div class="go row"><span class="mins">${s.m} min</span><a class="btn${next&&next.k===s.k?" pri":""}" href="${s.go}">${S.done[s.k]?"Redo":next&&next.k===s.k?"Start":"Open"}</a></div>
     </div>`).join("")}
   </div>
@@ -253,6 +266,8 @@ function viewHome(){
   <p class="muted">Trying to recall an answer before you see it fixes it in memory far better than rereading notes. Cards you mark “Again” come back a few cards later and are saved to <a href="#review">My misses</a> (${missN} now) for a last look before sleep and in the morning.</p>
   <h2>If you have more time</h2>
   <div class="grid2 extra">
+    <a class="panel" href="https://twashta.github.io/net-paper1-practice/" target="_blank" rel="noopener"><b>Full Paper 1 practice app ↗</b><span class="muted small">All 494 past-paper questions and full timed papers</span></a>
+    <a class="panel" href="https://twashta.github.io/iks-mock-test/" target="_blank" rel="noopener"><b>Full IKS mock-test app ↗</b><span class="muted small">495 questions, full and half mocks</span></a>
     <a class="panel" href="#repeats/p1"><b>What repeats in Paper 1</b><span class="muted small">Topics ranked by how many of the 9 full papers asked them</span></a>
     <a class="panel" href="#repeats/iks"><b>What repeats in IKS</b><span class="muted small">Topics asked in both 2023 papers</span></a>
     <a class="panel" href="#deck/p1/all"><b>All ${deckIds("p1","all").length} Paper 1 cards</b><span class="muted small">The full decks, unit by unit</span></a>
@@ -261,7 +276,7 @@ function viewHome(){
     <a class="panel" href="#review"><b>My misses</b><span class="muted small">Cards you marked “Again” and questions you got wrong</span></a>
   </div>
   <p class="small muted" style="margin-top:18px"><button class="btn ghost small" id="reset">Reset my progress</button></p>`;
-  $("#reset").onclick=()=>{if(confirm("Clear your progress and misses on this device?")){S={done:{},miss:{},seen:{},qwrong:{}};save();route();}};
+  $("#reset").onclick=()=>{if(confirm("Clear your progress and misses on this device?")){S={done:{},miss:{},seen:{},qwrong:{},sets:{},qseen:{}};save();route();}};
 }
 
 /* ---------- lesson ---------- */
@@ -276,6 +291,7 @@ function viewLesson(k){
     <div class="row" style="margin-top:6px">
       <button class="btn pri" id="done">Done – next: ${esc(nextStep.t)}</button>
       ${L.drill?`<a class="btn" href="#quiz/unit/${L.drill.pp}-${L.drill.u}">Try the real logic questions</a>`:""}
+      ${L.skill?`<a class="btn" href="#quiz/skill">Try a real table, passage &amp; maths set</a>`:""}
     </div></div>`;
   $("#done").onclick=()=>{S.done[k]=true;save();location.hash=nextStep.go;};
 }
@@ -297,7 +313,7 @@ function viewDeck(pp,mode,unit){
     const c=CARDS[queue[pos]];
     const doneN=gotN;
     $("#app").innerHTML=`
-      <p class="small muted" style="margin-top:20px"><a href="#home">← Plan</a>${isPath?` · Step ${pp==="p1"?4:5} of 6`:""}</p>
+      <p class="small muted" style="margin-top:20px"><a href="#home">← Plan</a>${isPath?` · Step ${pp==="p1"?4:5} of ${STEPS.length}`:""}</p>
       <h1 style="font-size:24px">${esc(title)}</h1>${unitPicker}
       <div class="deckbar"><div class="meter"><i style="width:${doneN/total*100}%"></i></div><span class="small muted">${doneN}/${total} done${queue.length-pos>total-doneN?` · ${queue.length-pos-(total-doneN)} repeat${queue.length-pos-(total-doneN)>1?"s":""} queued`:""}</span></div>
       <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard. Press Space to reveal the answer.">
@@ -351,46 +367,68 @@ function pickFinal(){
   [1,2,3,3,4,5,6,7,7,8,9,10].forEach(u=>{const c=by(2,u).filter(q=>!out.includes(q));if(c.length)out.push(c[0]);});
   return out;
 }
+function pickSkill(){
+  const keys=Object.keys(SETS);
+  const least=arr=>shuffle(arr.slice()).sort((a,b)=>(S.sets[a]||0)-(S.sets[b]||0))[0];
+  const di=least(keys.filter(k=>SETS[k].tab)),rc=least(keys.filter(k=>!SETS[k].tab));
+  S.sets[di]=(S.sets[di]||0)+1;S.sets[rc]=(S.sets[rc]||0)+1;save();
+  const inSet=k=>PYQ.filter(q=>q.p===k);
+  const maths=shuffle(PYQ.filter(q=>q.pp===1&&q.u===5)).sort((a,b)=>(S.qseen[a.id]?1:0)-(S.qseen[b.id]?1:0)).slice(0,5);
+  return inSet(di).concat(maths,inSet(rc));
+}
+const PSGC={};
+function psgHTML(k){const p=SETS[k];if(!p)return"";
+  let h=`<details class="psg" data-k="${k}"${PSGC[k]?"":" open"}><summary>${p.tab?"The data":"The passage"} <span class="muted small">(${esc(p.src)} · tap to ${PSGC[k]?"show":"hide"})</span></summary><div class="pbody">${esc(p.h||"")}`;
+  if(p.tab)h+=`${p.cap?`<div class="cap">${esc(p.cap)}</div>`:""}<div class="scroll"><table class="dt"><thead><tr>${p.tab[0].map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${p.tab.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  if(p.f)h+=`<div class="small muted">${esc(p.f)}</div>`;
+  return h+`</div></details>`;}
+const fmtT=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 let QZ=null;
 function viewQuiz(kind,arg){
   if(!QZ||QZ.key!==kind+"/"+(arg||"")){
     let qs;
     if(kind==="final")qs=pickFinal();
-    else if(kind==="unit"){const [pp,u]=String(arg).split("-").map(Number);qs=shuffle(PYQ.filter(q=>q.pp===pp&&q.u===u));}
+    else if(kind==="skill")qs=pickSkill();
+    else if(kind==="unit"){const [pp,u]=String(arg).split("-").map(Number);const pool=PYQ.filter(q=>q.pp===pp&&q.u===u);
+      if(pool.some(q=>q.p)){const ks=shuffle([...new Set(pool.map(q=>q.p))]);qs=ks.flatMap(k=>pool.filter(q=>q.p===k));}else qs=shuffle(pool);}
     else if(kind==="wrong")qs=PYQ.filter(q=>S.qwrong[q.id]);
     else{location.hash="#home";return;}
-    QZ={key:kind+"/"+(arg||""),qs,i:0,ans:{},kind,arg};
+    QZ={key:kind+"/"+(arg||""),qs,i:0,ans:{},kind,arg,t0:kind==="skill"?Date.now():0};
   }
   const Z=QZ;
   if(!Z.qs.length){$("#app").innerHTML=`<h1>No questions here</h1><a class="btn" href="#home">Back to the plan</a>`;return;}
-  const title=Z.kind==="final"?"Final test – real past-paper questions":Z.kind==="wrong"?"Questions you got wrong":(()=>{const [pp,u]=String(Z.arg).split("-").map(Number);return (pp===1?"Paper 1 · "+P1U[u]:"IKS · "+IKSU[u])+" – past questions";})();
+  const title=Z.kind==="final"?"Final test – real past-paper questions":Z.kind==="skill"?"Paper 1 free marks – data, maths & passage":Z.kind==="wrong"?"Questions you got wrong":(()=>{const [pp,u]=String(Z.arg).split("-").map(Number);return (pp===1?"Paper 1 · "+P1U[u]:"IKS · "+IKSU[u])+" – past questions";})();
   function render(){
     if(Z.i>=Z.qs.length)return finish();
     const q=Z.qs[Z.i],a=Z.ans[q.id];
     $("#app").innerHTML=`
-      <p class="small muted" style="margin-top:20px"><a href="#home">← Plan</a>${Z.kind==="final"?" · Step 6 of 6":""}</p>
+      <p class="small muted" style="margin-top:20px"><a href="#home">← Plan</a>${Z.kind==="final"?" · Step 6 of "+STEPS.length:Z.kind==="skill"?" · Step 7 of "+STEPS.length+" (bonus)":""}</p>
       <h1 style="font-size:24px">${esc(title)}</h1>
-      <div class="deckbar"><div class="meter"><i style="width:${Z.i/Z.qs.length*100}%"></i></div><span class="small muted">${Z.i+1}/${Z.qs.length}</span></div>
+      ${Z.kind==="skill"&&Z.i===0&&Z.ans[Z.qs[0].id]==null?`<p class="small muted" style="margin:-4px 0 0">In the exam these are Q1–5 (data) and Q46–50 (passage). Read the questions first, then hunt for the numbers or lines they need. Aim for about a minute a question.</p>`:""}
+      <div class="deckbar"><div class="meter"><i style="width:${Z.i/Z.qs.length*100}%"></i></div><span class="small muted">${Z.i+1}/${Z.qs.length}${Z.t0?` · <span class="timer" id="tm">⏱ ${fmtT(Date.now()-Z.t0)}</span>`:""}</span></div>
       <div class="qcard">
         <div class="row small"><span class="tag${q.pp===2?" iks":""}">${q.pp===1?"Paper 1 · "+esc(P1U[q.u]):"IKS · "+esc(IKSU[q.u])}</span><span class="muted">Asked: ${esc(q.src)}</span></div>
+        ${q.p?psgHTML(q.p):""}
         <div class="qtext">${esc(q.q)}</div>
         ${q.o.map((o,j)=>`<button class="opt${a!=null?(j===q.a?" right":j===a?" wrong":""):""}" data-j="${j}"${a!=null?" disabled":""}><b>${j+1}</b><span>${esc(o)}</span></button>`).join("")}
         ${a!=null?`<div class="expl"><b>${a===q.a?"Correct.":"Answer: ("+(q.a+1)+") "+esc(q.o[q.a])+"."}</b> ${esc(q.x||"")}</div>`:""}
       </div>
       <div class="row" style="margin-top:12px">${a!=null?`<button class="btn pri" id="nx">${Z.i+1<Z.qs.length?"Next question":"See score"} <span class="kbd">→</span></button>`:`<span class="small muted">Press 1–4 to answer.</span>`}</div>`;
     document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.j));
+    document.querySelectorAll("details.psg").forEach(d=>d.ontoggle=()=>{PSGC[d.dataset.k]=!d.open;const m=d.querySelector("summary .muted");if(m)m.textContent=m.textContent.replace(/tap to \w+/,"tap to "+(d.open?"hide":"show"));});
     if(a!=null)$("#nx").onclick=next;
   }
-  function choose(j){const q=Z.qs[Z.i];if(Z.ans[q.id]!=null)return;Z.ans[q.id]=j;if(j!==q.a)S.qwrong[q.id]=1;else if(Z.kind==="wrong")delete S.qwrong[q.id];save();render();}
+  function choose(j){const q=Z.qs[Z.i];if(Z.ans[q.id]!=null)return;Z.ans[q.id]=j;S.qseen[q.id]=1;if(j!==q.a)S.qwrong[q.id]=1;else if(Z.kind==="wrong")delete S.qwrong[q.id];save();render();}
   function next(){Z.i++;render();}
   function finish(){
     const right=Z.qs.filter(q=>Z.ans[q.id]===q.a).length;
-    if(Z.kind==="final")S.done.s6=true;save();
+    if(Z.kind==="final")S.done.s6=true;if(Z.kind==="skill"){S.done.s7=true;if(!Z.t1)Z.t1=Date.now();}save();
     const wrong=Z.qs.filter(q=>Z.ans[q.id]!==q.a);
-    $("#app").innerHTML=`<h1>Score</h1><div class="score">${right} / ${Z.qs.length}</div>
+    $("#app").innerHTML=`<h1>Score</h1><div class="score">${right} / ${Z.qs.length}</div>${Z.t0?`<p class="muted">Time: ${fmtT(Z.t1-Z.t0)} (the exam allows about ${Math.round(Z.qs.length*1.2)} min for ${Z.qs.length} questions)</p>`:""}
       <p class="lede">${right/Z.qs.length>=.7?"Strong – that's JRF-range accuracy.":right/Z.qs.length>=.5?"Good base. Go through the misses below once.":"Don't worry – reading the answers below now is exactly what helps."}</p>
       ${wrong.length?`<div class="panel"><h3 style="margin-top:0">Read these once</h3><ul class="list">${wrong.map(q=>`<li><span class="small muted">${esc(q.src)}</span><br>${esc(q.q.split("\n")[0])}<br><b>Answer: ${esc(q.o[q.a])}</b>${q.x?`<br><span class="small muted">${esc(q.x)}</span>`:""}</li>`).join("")}</ul></div>`:""}
-      <div class="row" style="margin-top:14px"><a class="btn pri" href="#review">My misses</a><a class="btn" href="#home">Back to the plan</a><button class="btn" id="again">New set</button></div>`;
+      <div class="row" style="margin-top:14px">${Z.kind==="final"&&!S.done.s7?`<a class="btn pri" href="#quiz/skill">Next: bonus data, maths &amp; passage drill</a><a class="btn" href="#review">My misses</a>`:`<a class="btn pri" href="#review">My misses</a>`}<a class="btn" href="#home">Back to the plan</a><button class="btn" id="again">New set</button></div>
+      ${Z.kind==="skill"?`<p class="small muted" style="margin-top:14px">“New set” gives you a different table and passage. More in the <a href="https://twashta.github.io/net-paper1-practice/" target="_blank" rel="noopener">Paper 1 practice app ↗</a> (units 3, 5 and 7).</p>`:""}`;
     $("#again").onclick=()=>{QZ=null;route();};
   }
   const onKey=e=>{
@@ -398,7 +436,8 @@ function viewQuiz(kind,arg){
     if(Z.ans[q.id]==null&&/^[1-4]$/.test(e.key)){e.preventDefault();choose(+e.key-1);}
     else if(Z.ans[q.id]!=null&&(e.key==="ArrowRight"||e.key==="Enter")){e.preventDefault();next();}
   };
-  document.addEventListener("keydown",onKey);cleanup=()=>{document.removeEventListener("keydown",onKey);};
+  const tick=Z.t0?setInterval(()=>{const el=document.getElementById("tm");if(el)el.textContent="⏱ "+fmtT(Date.now()-Z.t0);},1000):null;
+  document.addEventListener("keydown",onKey);cleanup=()=>{document.removeEventListener("keydown",onKey);if(tick)clearInterval(tick);};
   render();
 }
 
@@ -416,7 +455,7 @@ function viewRepeats(which){
   }else{
     const rows=P1_REPEATS.slice().sort((a,b)=>b.n-a.n);
     body=`<p class="muted">How many of the 9 full Paper 1 papers (Dec 2021 – Jun 2026) asked each topic. Tap a topic to drill that unit's real questions.</p>
-    <div class="panel">${rows.map(r=>`<a class="rep" href="${r.u===3||r.u===7?"#lesson/s3":"#quiz/unit/1-"+r.u}" style="text-decoration:none;color:inherit"><div><div class="t">${esc(r.t)}</div><div class="e">${esc(P1U[r.u])} · ${esc(r.ex)}</div></div><div class="bar"><i class="a" style="width:${r.n/9*100}%"></i></div><div class="n">${r.n}/9</div></a>`).join("")}</div>
+    <div class="panel">${rows.map(r=>`<a class="rep" href="#quiz/unit/1-${r.u}" style="text-decoration:none;color:inherit"><div><div class="t">${esc(r.t)}</div><div class="e">${esc(P1U[r.u])} · ${esc(r.ex)}</div></div><div class="bar"><i class="a" style="width:${r.n/9*100}%"></i></div><div class="n">${r.n}/9</div></a>`).join("")}</div>
     <p class="small muted">Every paper has exactly 5 questions per unit, in the same blocks: data interpretation first, then Teaching, Research, Communication, Maths, Logic, ICT, Environment, Higher Education, and the passage last.</p>`;
   }
   $("#app").innerHTML=`<h1>What keeps repeating</h1>${tabs}${body}`;
@@ -435,10 +474,10 @@ function viewReview(){
   ${cards.length?`<h2>Quick read</h2><div class="panel"><ul class="list">${cards.map(id=>{const c=CARDS[id];return `<li><span class="tag${c.pp==="iks"?" iks":""}">${c.pp==="iks"?"IKS":"Paper 1"}</span> <b>${esc(c.f)}</b><br>${esc(c.b)}</li>`;}).join("")}</ul></div>`:""}`;
 }
 function viewMore(){
-  const p1u=[1,2,4,5,6,8,9,10].filter(u=>PYQ.some(q=>q.pp===1&&q.u===u));
+  const p1u=[1,2,3,4,5,6,7,8,9,10].filter(u=>PYQ.some(q=>q.pp===1&&q.u===u));
   const iu=Object.keys(IKSU).map(Number);
   const cnt=(pp,u)=>PYQ.filter(q=>q.pp===pp&&q.u===u).length;
-  $("#app").innerHTML=`<h1>Past-paper drills</h1><p class="lede">${PYQ.length} real questions, picked because they test the topics that repeat. Every answer key here is either official, from the source, or a confident solve.</p>
+  $("#app").innerHTML=`<h1>Past-paper drills</h1><p class="lede">${PYQ.length} real questions, picked because they test the topics that repeat, plus every data table, passage and maths question from your Paper 1 app. Every answer key here is either official, from the source, or a confident solve.</p>
   <h2>Paper 1</h2><div class="grid2 extra">${p1u.map(u=>`<a class="panel" href="#quiz/unit/1-${u}"><b>${esc(P1U[u])}</b><span class="muted small">${cnt(1,u)} questions</span></a>`).join("")}</div>
   <h2>IKS (Code 103)</h2><div class="grid2 extra">${iu.map(u=>`<a class="panel" href="#quiz/unit/2-${u}"><b>${u}. ${esc(IKSU[u])}</b><span class="muted small">${cnt(2,u)} questions</span></a>`).join("")}</div>`;
 }

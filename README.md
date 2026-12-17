@@ -10,6 +10,7 @@ A 60-minute, night-before crash course for UGC NET Paper 1 and Indian Knowledge 
 4. Paper 1 flashcards: 48 high-yield facts (12 min)
 5. IKS flashcards: 80 high-yield facts, 8 per unit (20 min)
 6. Final test: 20 real past-paper questions (10 min)
+7. Bonus: a timed drill with 1 real data table, 5 maths questions and 1 real passage (20 min). These 15 Paper 1 questions are solved on the spot, not memorised.
 
 Cards you mark "Again" come back a few cards later and are saved to **My misses** for a last review.
 
@@ -21,4 +22,5 @@ Cards you mark "Again" come back a few cards later and are saved to **My misses*
 ## Extras
 
 - 96 Paper 1 and 136 IKS flashcards in full decks
-- 225 real past-paper questions in drills by unit
+- 363 real past-paper questions in drills by unit, including all 9 data tables, 9 passages and 50 maths questions from the Paper 1 app
+- Links to the full [Paper 1 practice app](https://twashta.github.io/net-paper1-practice/) and [IKS mock-test app](https://twashta.github.io/iks-mock-test/)
